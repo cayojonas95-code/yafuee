@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniPanel — Tu próxima obsesión empieza en el próximo panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F3EEE1;
+    --paper-2: #EAE2CF;
+    --ink: #17151A;
+    --ink-soft: #4A4640;
+    --red: #E63946;
+    --indigo: #29365C;
+    --line: rgba(23,21,26,0.14);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family:'Noto Sans', sans-serif;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3, .display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.01em;
+    text-transform:uppercase;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img, svg{ display:block; max-width:100%; }
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* thick ink border = signature panel style */
+  .panel{
+    border:3px solid var(--ink);
+    background: var(--paper);
+    position:relative;
+  }
+
+  /* ---------- SVG DEFS (reusable original art) ---------- */
+  .defs-holder{ position:absolute; width:0; height:0; overflow:hidden; }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background: var(--paper);
+    border-bottom:3px solid var(--ink);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:78px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Anton', sans-serif;
+    font-size:1.5rem;
+    letter-spacing:0.02em;
+  }
+  .logo .sq{
+    width:16px; height:16px;
+    background: var(--red);
+    transform:rotate(45deg);
+  }
+  .nav-links{ display:flex; gap:34px; }
+  .nav-links a{
+    font-size:0.85rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.04em;
+    padding-bottom:4px;
+    border-bottom:2px solid transparent;
+    transition: border-color .2s ease, color .2s ease;
+  }
+  .nav-links a:hover{ border-color: var(--red); }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:8px;
+    padding:13px 26px;
+    font-family:'Anton', sans-serif;
+    font-size:0.85rem;
+    text-transform:uppercase; letter-spacing:0.03em;
+    cursor:pointer;
+    border:3px solid var(--ink);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+  }
+  .btn-primary{
+    background: var(--red);
+    color: var(--paper);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .btn-primary:hover{ transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
+  .btn-ghost{
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn-ghost:hover{ background: var(--ink); color: var(--paper); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:70px 0 90px;
+    overflow:hidden;
+    border-bottom:3px solid var(--ink);
+    background-image: radial-gradient(circle, var(--ink) 1.4px, transparent 1.4px);
+    background-size: 16px 16px;
+    background-color: var(--paper-2);
+    background-position: -6px -6px;
+  }
+  .hero-grid{
+    position:relative;
+    display:grid;
+    grid-template-columns: 1fr 0.95fr;
+    gap:40px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:0.78rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;
+    color: var(--paper);
+    background: var(--ink);
+    padding:6px 14px;
+    margin-bottom:24px;
+  }
+  .hero h1{
+    font-size: clamp(2.6rem, 5.6vw, 4.2rem);
+    line-height:0.98;
+    margin-bottom:22px;
+  }
+  .hero h1 .accent{ color: var(--red); }
+  .hero p.lead{
+    font-size:1.08rem;
+    color: var(--ink-soft);
+    max-width:440px;
+    margin-bottom:32px;
+    font-weight:500;
+  }
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; }
+
+  .hero-art{
+    position:relative;
+    aspect-ratio: 4/5;
+    background: var(--indigo);
+    border:3px solid var(--ink);
+    box-shadow: 10px 10px 0 var(--ink);
+    overflow:hidden;
+  }
+  .hero-art svg{ width:100%; height:100%; }
+
+  /* ---------- SECTIONS ---------- */
+  section{ padding:80px 0; }
+  .section-head{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:24px; flex-wrap:wrap;
+    margin-bottom:40px;
+    border-bottom:3px solid var(--ink);
+    padding-bottom:20px;
+  }
+  .section-head h2{ font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+  .section-head p{ color: var(--ink-soft); font-weight:500; max-width:420px; }
+  .num-tag{
+    font-family:'Anton', sans-serif;
+    font-size:0.8rem;
+    color: var(--red);
+    letter-spacing:0.05em;
+  }
+
+  /* ---------- TRENDING GRID ---------- */
+  .grid-cards{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:28px;
+  }
+  .card{
+    border:3px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 6px 6px 0 var(--ink);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{ transform: translate(-3px,-3px); box-shadow: 9px 9px 0 var(--ink); }
+  .card-art{
+    aspect-ratio: 3/4;
+    position:relative;
+    border-bottom:3px solid var(--ink);
+    overflow:hidden;
+  }
+  .card-art svg{ width:100%; height:100%; }
+  .card-rating{
+    position:absolute; top:10px; right:10px;
+    background: var(--paper);
+    border:2px solid var(--ink);
+    font-family:'Anton', sans-serif;
+    font-size:0.78rem;
+    padding:3px 8px;
+  }
+  .card-body{ padding:18px 18px 20px; }
+  .card-tag{
+    display:inline-block;
+    font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
+    background: var(--ink); color: var(--paper);
+    padding:3px 9px;
+    margin-bottom:10px;
+  }
+  .card h3{ font-size:1.15rem; margin-bottom:6px; letter-spacing:0; }
+  .card p{ font-size:0.86rem; color: var(--ink-soft); font-weight:500; }
+  .card-meta{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:14px; padding-top:14px;
+    border-top:1px solid var(--line);
+    font-size:0.78rem; font-weight:700; color: var(--ink-soft);
+  }
+
+  /* ---------- GENRES ---------- */
+  .genres{
+    display:flex; flex-wrap:wrap; gap:12px;
+  }
+  .genre-chip{
+    border:2.5px solid var(--ink);
+    padding:11px 20px;
+    font-weight:700; font-size:0.88rem;
+    background: var(--paper);
+    transition: background .15s ease, color .15s ease;
+    cursor:pointer;
+  }
+  .genre-chip:hover{ background: var(--ink); color: var(--paper); }
+  .genre-chip.on{ background: var(--red); color: var(--paper); border-color: var(--ink); }
+
+  /* ---------- SPOTLIGHT ---------- */
+  .spotlight{
+    display:grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    border:3px solid var(--ink);
+    box-shadow: 10px 10px 0 var(--ink);
+  }
+  .spotlight-art{
+    position:relative;
+    background: var(--red);
+    border-right:3px solid var(--ink);
+    min-height:360px;
+  }
+  .spotlight-art svg{ width:100%; height:100%; }
+  .spotlight-body{
+    padding:44px 44px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .spotlight-body .eyebrow{ background: var(--red); width:fit-content; }
+  .spotlight-body h2{ font-size: clamp(1.8rem, 3.4vw, 2.5rem); margin-bottom:16px; }
+  .spotlight-body p{ color: var(--ink-soft); font-weight:500; margin-bottom:26px; max-width:480px; }
+  .spotlight-facts{
+    display:flex; gap:26px; margin-bottom:30px; flex-wrap:wrap;
+  }
+  .spotlight-facts div{ font-size:0.8rem; font-weight:700; color: var(--ink-soft); text-transform:uppercase; }
+  .spotlight-facts strong{ display:block; font-family:'Anton', sans-serif; font-size:1.2rem; color: var(--ink); text-transform:none; }
+
+  /* ---------- NEWSLETTER / CTA ---------- */
+  .cta-band{
+    background: var(--ink);
+    color: var(--paper);
+    border:3px solid var(--ink);
+    padding:60px 48px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .cta-band h2{ font-size: clamp(1.8rem, 3.6vw, 2.5rem); margin-bottom:14px; }
+  .cta-band p{ color: #C9C4B8; margin-bottom:30px; font-weight:500; }
+  .cta-form{
+    display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
+  }
+  .cta-form input{
+    padding:14px 18px;
+    border:3px solid var(--paper);
+    background: transparent;
+    color: var(--paper);
+    font-family:'Noto Sans', sans-serif;
+    font-weight:600;
+    min-width:280px;
+  }
+  .cta-form input::placeholder{ color: #9C9789; }
+  .cta-form .btn-primary{ box-shadow: 4px 4px 0 var(--paper); }
+  .cta-form .btn-primary:hover{ box-shadow: 2px 2px 0 var(--paper); }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:3px solid var(--ink);
+    padding:50px 0 30px;
+  }
+  .foot-grid{
+    display:grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap:32px;
+    margin-bottom:36px;
+  }
+  .foot-grid h4{
+    font-family:'Anton', sans-serif;
+    font-size:0.85rem;
+    letter-spacing:0.04em;
+    margin-bottom:16px;
+  }
+  .foot-grid ul{ list-style:none; }
+  .foot-grid li{ margin-bottom:10px; }
+  .foot-grid a{ font-size:0.86rem; color: var(--ink-soft); font-weight:500; }
+  .foot-grid a:hover{ color: var(--red); }
+  .foot-grid p{ font-size:0.86rem; color: var(--ink-soft); font-weight:500; max-width:320px; }
+  .foot-bottom{
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+    padding-top:24px; border-top:1px solid var(--line);
+    font-size:0.78rem; color: var(--ink-soft); font-weight:600;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 900px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .hero-art{ order:-1; max-width:340px; margin:0 auto; }
+    .grid-cards{ grid-template-columns:1fr 1fr; }
+    .spotlight{ grid-template-columns:1fr; }
+    .spotlight-art{ border-right:none; border-bottom:3px solid var(--ink); min-height:280px; }
+    .foot-grid{ grid-template-columns:1fr 1fr; }
+    .nav-links{ display:none; }
+  }
+  @media (max-width: 560px){
+    .grid-cards{ grid-template-columns:1fr; }
+    .foot-grid{ grid-template-columns:1fr; }
+    .cta-band{ padding:44px 22px; }
+    .spotlight-body{ padding:32px 26px; }
+  }
+
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--red);
+    outline-offset:3px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Definiciones SVG reutilizables: silueta de acción + patrón screentone -->
+<div class="defs-holder" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="halftone" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.4" fill="#F3EEE1" opacity="0.55"/>
+      </pattern>
+      <pattern id="halftoneDark" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.4" fill="#17151A" opacity="0.35"/>
+      </pattern>
+
+      <!-- silueta genérica de acción, ilustración original propia -->
+      <symbol id="hero-figure" viewBox="0 0 200 260">
+        <path d="M100 10 C112 10 122 20 122 34 C122 46 114 55 104 58
+                 L118 82 L150 70 L162 92 L126 112 L120 150
+                 L146 240 L120 250 L100 168 L84 250 L58 240
+                 L82 150 L60 96 L28 118 L14 96 L64 68
+                 L84 58 C76 54 70 46 70 34 C70 20 80 10 100 10 Z"
+              fill="currentColor"/>
+      </symbol>
+
+      <symbol id="speedlines" viewBox="0 0 400 400">
+        <g stroke="currentColor" stroke-width="3" opacity="0.5">
+          <line x1="200" y1="200" x2="400" y2="60"/>
+          <line x1="200" y1="200" x2="400" y2="140"/>
+          <line x1="200" y1="200" x2="400" y2="200"/>
+          <line x1="200" y1="200" x2="400" y2="260"/>
+          <line x1="200" y1="200" x2="400" y2="340"/>
+          <line x1="200" y1="200" x2="0" y2="60"/>
+          <line x1="200" y1="200" x2="0" y2="140"/>
+          <line x1="200" y1="200" x2="0" y2="260"/>
+          <line x1="200" y1="200" x2="0" y2="340"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+</div>
+
+<header>
+  <nav class="wrap">
+    <div class="logo"><span class="sq"></span> ANIPANEL</div>
+    <div class="nav-links">
+      <a href="#trending">Trending</a>
+      <a href="#generos">Géneros</a>
+      <a href="#destacado">Destacado</a>
+    </div>
+    <a href="#suscribirse" class="btn btn-primary">Ver catálogo</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Nueva temporada disponible</span>
+        <h1>Tu próxima obsesión<br>empieza en el <span class="accent">próximo panel.</span></h1>
+        <p class="lead">Series, arcos y personajes nuevos cada semana. Explora el catálogo, arma tu lista y no te pierdas ni un capítulo.</p>
+        <div class="hero-actions">
+          <a href="#trending" class="btn btn-primary">Explorar trending</a>
+          <a href="#destacado" class="btn btn-ghost">Ver destacado</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+          <rect width="400" height="400" fill="#29365C"/>
+          <use href="#speedlines" x="0" y="0" width="400" height="400" color="#F3EEE1"/>
+          <rect width="400" height="400" fill="url(#halftone)"/>
+          <use href="#hero-figure" x="100" y="70" width="200" height="260" color="#17151A"/>
+          <use href="#hero-figure" x="96" y="66" width="200" height="260" color="#E63946" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRENDING -->
+  <section id="trending">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="num-tag">01 — Esta semana</span>
+          <h2>En tendencia ahora</h2>
+        </div>
+        <p>Lo que más se está viendo en la comunidad esta semana, ordenado por votos de los usuarios.</p>
+      </div>
+
+      <div class="grid-cards">
+
+        <div class="card">
+          <div class="card-art">
+            <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+              <rect width="300" height="400" fill="#E63946"/>
+              <rect width="300" height="400" fill="url(#halftone)"/>
+              <use href="#hero-figure" x="60" y="90" width="180" height="240" color="#17151A"/>
+            </svg>
+            <span class="card-rating">★ 9.1</span>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Acción</span>
+            <h3>Ronin del Vacío</h3>
+            <p>Un espadachín sin memoria recorre un imperio en ruinas buscando quién le robó su pasado.</p>
+            <div class="card-meta"><span>24 episodios</span><span>2026</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-art">
+            <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+              <rect width="300" height="400" fill="#29365C"/>
+              <rect width="300" height="400" fill="url(#halftone)"/>
+              <use href="#hero-figure" x="60" y="90" width="180" height="240" color="#F3EEE1"/>
+            </svg>
+            <span class="card-rating">★ 8.7</span>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Ciencia ficción</span>
+            <h3>Estrella Carmesí</h3>
+            <p>Una piloto novata hereda una nave prohibida y descubre que la guerra nunca terminó.</p>
+            <div class="card-meta"><span>12 episodios</span><span>2025</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-art">
+            <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+              <rect width="300" height="400" fill="#17151A"/>
+              <rect width="300" height="400" fill="url(#halftoneDark)"/>
+              <use href="#hero-figure" x="60" y="90" width="180" height="240" color="#E63946"/>
+            </svg>
+            <span class="card-rating">★ 8.9</span>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Fantasía</span>
+            <h3>Guardianes del Alba</h3>
+            <p>Cuatro extraños reciben un poder que solo funciona si actúan juntos, aunque no se soporten.</p>
+            <div class="card-meta"><span>36 episodios</span><span>2024</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-art">
+            <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+              <rect width="300" height="400" fill="#7A4B9E"/>
+              <rect width="300" height="400" fill="url(#halftone)"/>
+              <use href="#hero-figure" x="60" y="90" width="180" height="240" color="#17151A"/>
+            </svg>
+            <span class="card-rating">★ 8.4</span>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Deportes</span>
+            <h3>Saque Final</h3>
+            <p>Un equipo de vóley de un pueblo chico apunta al campeonato nacional en su último año juntos.</p>
+            <div class="card-meta"><span>18 episodios</span><span>2026</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-art">
+            <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+              <rect width="300" height="400" fill="#2F6B4F"/>
+              <rect width="300" height="400" fill="url(#halftone)"/>
+              <use href="#hero-figure" x="60" y="90" width="180" height="240" color="#F3EEE1"/>
+            </svg>
+            <span class="card-rating">★ 7.9</span>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Comedia</span>
+            <h3>Club de Fantasmas</h3>
+            <p>Un estudiante puede ver espíritus y ahora es, muy a su pesar, el consejero escolar de los muertos.</p>
+            <div class="card-meta"><span>13 episodios</span><span>2025</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-art">
+            <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+              <rect width="300" height="400" fill="#B4622A"/>
+              <rect width="300" height="400" fill="url(#halftone)"/>
+              <use href="#hero-figure" x="60" y="90" width="180" height="240" color="#17151A"/>
+            </svg>
+            <span class="card-rating">★ 9.3</span>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Drama</span>
+            <h3>Cartas sin Enviar</h3>
+            <p>Dos hermanas separadas por la distancia se reencuentran a través de cartas que nunca llegaron a tiempo.</p>
+            <div class="card-meta"><span>10 episodios</span><span>2023</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- GENEROS -->
+  <section id="generos">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="num-tag">02 — Explora</span>
+          <h2>Busca por género</h2>
+        </div>
+        <p>Filtra el catálogo según lo que tengas ganas de ver hoy.</p>
+      </div>
+      <div class="genres">
+        <div class="genre-chip on">Acción</div>
+        <div class="genre-chip">Fantasía</div>
+        <div class="genre-chip">Romance</div>
+        <div class="genre-chip">Terror</div>
+        <div class="genre-chip">Deportes</div>
+        <div class="genre-chip">Ciencia ficción</div>
+        <div class="genre-chip">Comedia</div>
+        <div class="genre-chip">Drama</div>
+        <div class="genre-chip">Slice of life</div>
+        <div class="genre-chip">Sobrenatural</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESTACADO -->
+  <section id="destacado">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="num-tag">03 — Recomendado</span>
+          <h2>Destacado del mes</h2>
+        </div>
+      </div>
+
+      <div class="spotlight">
+        <div class="spotlight-art">
+          <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="500" fill="#E63946"/>
+            <use href="#speedlines" x="0" y="50" width="400" height="400" color="#17151A"/>
+            <rect width="400" height="500" fill="url(#halftoneDark)"/>
+            <use href="#hero-figure" x="100" y="120" width="200" height="260" color="#17151A"/>
+          </svg>
+        </div>
+        <div class="spotlight-body">
+          <span class="eyebrow">Elegido por la comunidad</span>
+          <h2>Ronin del Vacío</h2>
+          <p>En un imperio fracturado por una guerra que nadie recuerda cómo empezó, un espadachín sin nombre despierta con una sola pista: una cicatriz con forma de estrella. Cada duelo lo acerca un poco más a la verdad — y a un enemigo que conoce su pasado mejor que él mismo.</p>
+          <div class="spotlight-facts">
+            <div><strong>9.1 / 10</strong>Calificación</div>
+            <div><strong>24</strong>Episodios</div>
+            <div><strong>2026</strong>Estreno</div>
+            <div><strong>Acción</strong>Género</div>
+          </div>
+          <a href="#" class="btn btn-primary">Ver ahora</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA / NEWSLETTER -->
+  <section id="suscribirse">
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>No te pierdas el próximo estreno</h2>
+        <p>Un correo por semana con los nuevos capítulos y lanzamientos. Nada de spam.</p>
+        <form class="cta-form" onsubmit="event.preventDefault();">
+          <input type="email" placeholder="tu@correo.com" required>
+          <button type="submit" class="btn btn-primary">Suscribirme</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>ANIPANEL</h4>
+        <p>Catálogo y novedades de anime, proyecto final — hecho con HTML, CSS y buen gusto por el manga.</p>
+      </div>
+      <div>
+        <h4>Explorar</h4>
+        <ul>
+          <li><a href="#trending">Trending</a></li>
+          <li><a href="#generos">Géneros</a></li>
+          <li><a href="#destacado">Destacado</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Géneros</h4>
+        <ul>
+          <li><a href="#generos">Acción</a></li>
+          <li><a href="#generos">Fantasía</a></li>
+          <li><a href="#generos">Drama</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Sobre el sitio</h4>
+        <ul>
+          <li><a href="#">Quiénes somos</a></li>
+          <li><a href="#">Contacto</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© 2026 AniPanel — Proyecto final</p>
+      <p>Hecho en HTML / CSS puro</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
